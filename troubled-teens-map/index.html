@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>US Troubled Teen Facilities</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="map" role="region" aria-label="Interactive map of US troubled teen facilities"></div>
+
+  <div class="mobile-bar">
+    <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="true" aria-controls="controls">
+      Filters
+    </button>
+    <button id="about-mobile-toggle" class="panel-toggle" type="button" aria-expanded="false" aria-controls="about-box">
+      About
+    </button>
+  </div>
+
+  <aside id="controls" class="panel" aria-label="Map filters">
+    <header class="panel-header">
+      <h1>US Troubled Teen Facilities</h1>
+      <p id="summary" class="summary">Loading facility locations...</p>
+    </header>
+
+    <div class="control-group">
+      <label class="field-label" for="search-input">Search</label>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Facility name, city, or operator"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="control-group">
+      <span class="field-label">Status</span>
+      <div class="status-pills" role="group" aria-label="Filter by operational status">
+        <label class="status-pill" data-status="Open">
+          <input type="checkbox" value="Open" checked />
+          <span class="swatch swatch-open"></span>
+          <span class="pill-name">Open</span>
+          <span class="pill-count" id="count-open">0</span>
+        </label>
+        <label class="status-pill" data-status="Closed">
+          <input type="checkbox" value="Closed" checked />
+          <span class="swatch swatch-closed"></span>
+          <span class="pill-name">Closed</span>
+          <span class="pill-count" id="count-closed">0</span>
+        </label>
+        <label class="status-pill" data-status="Other">
+          <input type="checkbox" value="Other" checked />
+          <span class="swatch swatch-other"></span>
+          <span class="pill-name">Unknown / Other</span>
+          <span class="pill-count" id="count-other">0</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label class="status-pill death-pill">
+        <input id="deaths-only" type="checkbox" />
+        <span class="skull-swatch" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5C6.8 2.5 3.5 6 3.5 10.7c0 2.6 1.2 4.8 3.2 6.1v2.7c0 .8.6 1.5 1.5 1.5h7.6c.9 0 1.5-.7 1.5-1.5v-2.7c2-1.3 3.2-3.5 3.2-6.1C20.5 6 17.2 2.5 12 2.5z" fill="#FFFFFF"/><circle cx="8.9" cy="11.2" r="2.05" fill="#2E1065"/><circle cx="15.1" cy="11.2" r="2.05" fill="#2E1065"/><path d="M12 13.6l-1.15 2.2h2.3L12 13.6z" fill="#2E1065"/><path d="M9.4 18.2v2.8M12 18.2v2.8M14.6 18.2v2.8" stroke="#2E1065" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </span>
+        <span class="pill-name">Student death recorded</span>
+        <span class="pill-count" id="count-deaths">0</span>
+      </label>
+    </div>
+
+    <div class="control-row">
+      <div class="control-group">
+        <label class="field-label" for="state-select">State</label>
+        <select id="state-select">
+          <option value="">All states</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label class="field-label" for="type-select">Program type</label>
+        <select id="type-select">
+          <option value="">All types</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="checkbox-row">
+      <input id="hide-state-only" type="checkbox" />
+      <span>Hide state-level approximations</span>
+    </label>
+
+    <div class="panel-actions">
+      <button id="reset-btn" type="button" class="reset-btn" hidden>Reset filters</button>
+      <button id="fit-us-btn" type="button" class="link-btn">Reset view</button>
+    </div>
+  </aside>
+
+  <section id="about-box" class="about-box" aria-label="About this map">
+    <div class="about-header">
+      <h2>About this map</h2>
+      <button id="about-close-btn" class="about-toggle-btn" type="button" aria-expanded="true" aria-controls="about-body">
+        Hide
+      </button>
+    </div>
+    <div id="about-body" class="about-body">
+      <p>
+        In the United States it is legal for parents to have their minor children committed to a mental health institution without any hearing and without evaluation by anyone independent of the hospital. The Supreme Court held in <em>Parham v. J.R.</em> (1979) that the only check required was a doctor's judgment, and that a doctor on the hospital's own staff was good enough. Read more in <a href="https://www.lowimpactfruit.com/p/a-short-history-of-the-troubled-teen" target="_blank" rel="noopener">A Short History of the Troubled Teen Industry</a> on Low Impact Fruit.
+      </p>
+      <p>
+        This map plots <span id="about-total">5,162</span> US residential treatment centers, therapeutic boarding schools, wilderness programs, ranches, group homes, and youth detention facilities. Skulls mark the <span id="about-deaths">205</span> facilities with a documented student death. Click any marker for details and source records.
+      </p>
+      <p class="about-sources" id="attribution">
+        Data from <a href="https://kidsoverprofits.org/open-data/" target="_blank" rel="noopener">Kids Over Profits Open Data</a> (CC BY-SA 4.0) and <a href="https://www.unsilenced.org/facility-deaths/" target="_blank" rel="noopener">Unsilenced Facility Deaths</a>. Street addresses are geocoded with the US Census Batch Geocoder, falling back to GeoNames ZIP, city, county, or state centers.
+      </p>
+    </div>
+  </section>
+
+  <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
