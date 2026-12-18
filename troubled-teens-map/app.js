@@ -1,7 +1,12 @@
 (() => {
   "use strict";
 
-  const US_CENTER = [38.5, -99.0];
+  const isPreview = new URLSearchParams(window.location.search).get("preview") === "1";
+  if (isPreview) {
+    document.body.classList.add("is-preview");
+  }
+
+  const US_CENTER = isPreview ? [37.2, -96.5] : [38.5, -99.0];
   const US_ZOOM = 4;
 
   const STATUS_COLORS = {

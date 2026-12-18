@@ -559,3 +559,10 @@ input[type="checkbox"]:focus-visible {
     overflow-y: auto;
   }
 }
+
+body.is-preview .panel,
+body.is-preview .about-box,
+body.is-preview .mobile-bar,
+body.is-preview .leaflet-control-zoom {
+  display: none !important;
+}
