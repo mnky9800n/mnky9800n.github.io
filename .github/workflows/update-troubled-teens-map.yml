@@ -1,0 +1,64 @@
+name: Update troubled-teens-map data
+
+on:
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: update-troubled-teens-map
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Restore geocode cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ttm-cache
+          key: ttm-geocode-${{ github.run_id }}
+          restore-keys: |
+            ttm-geocode-
+
+      - name: Fetch and rebuild facilities dataset
+        run: |
+          uv run .github/scripts/update_troubled_teens_map.py \
+            --refresh-sources \
+            --raw-dir /tmp/ttm-cache \
+            --out troubled-teens-map/data/facilities.json
+          # Keep only small reusable geocode caches for actions/cache
+          rm -f /tmp/ttm-cache/facilities.json \
+                /tmp/ttm-cache/facility-addresses.json \
+                /tmp/ttm-cache/severe-findings.json \
+                /tmp/ttm-cache/lawsuits.json \
+                /tmp/ttm-cache/lawsuit-facilities.json \
+                /tmp/ttm-cache/news.json \
+                /tmp/ttm-cache/news-facilities.json \
+                /tmp/ttm-cache/manifest.json \
+                /tmp/ttm-cache/unsilenced_facility_deaths.html
+
+      - name: Commit updated data and trigger Pages build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet troubled-teens-map/data/facilities.json; then
+            echo "Dataset unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add troubled-teens-map/data/facilities.json
+          git commit -m "Update troubled-teens-map data"
+          git push origin master
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
