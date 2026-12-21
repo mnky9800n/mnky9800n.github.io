@@ -394,22 +394,27 @@ streetsCard.innerHTML = `
 `;
 grid.appendChild(streetsCard);
 
-// 7. Fetch and add GitHub orgs (up to 2 more to make 8 total)
-fetch('https://api.github.com/users/mnky9800n/orgs')
-  .then(response => response.json())
-  .then(orgs => {
-    orgs.slice(0, 2).forEach(org => { // 2 more to fill 8 cards (2 rows of 4)
-      const card = document.createElement('div');
-      card.className = 'org-card';
-      card.innerHTML = `
-         <a href="https://github.com/${org.login}" target="_blank" rel="noopener">
-          <img src="${org.avatar_url}" alt="${org.login} logo">
-          <span>${org.login}</span>
-        </a>
-      `;
-      grid.appendChild(card);
-    });
-  });
+// 7. Add Rainy City Library card
+const libraryCard = document.createElement('div');
+libraryCard.className = 'org-card';
+libraryCard.innerHTML = `
+  <a href="https://rainy-city.com/library-stories/" target="_blank" rel="noopener">
+    <img src="pictures/rainy-city-library.jpg" alt="Rainy City Library" style="object-fit: cover; object-position: center 20%;">
+    <span>Rainy City Library</span>
+  </a>
+`;
+grid.appendChild(libraryCard);
+
+// 8. Add Troubled Teen Map card
+const troubledTeenMapCard = document.createElement('div');
+troubledTeenMapCard.className = 'org-card';
+troubledTeenMapCard.innerHTML = `
+  <a href="https://johnspace.xyz/troubled-teens-map/" target="_blank" rel="noopener">
+    <img src="troubled-teens-map/og-preview.png" alt="Troubled Teen Map" style="object-fit: cover; object-position: center center;">
+    <span>Troubled Teen Map</span>
+  </a>
+`;
+grid.appendChild(troubledTeenMapCard);
     </script>
     
 
