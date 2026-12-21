@@ -89,15 +89,13 @@
 
           <ul class="gender-age">
             <li>Male</li>
-            <li>39 years old</li>
-            <li>Utrecht</li>
-            <!-- <li>CALIFORNIA</li> -->
-            <li>The Netherlands</li>
+            <li>timeless</li>
+            <li>Planet Earth</li>
           </ul>
 
           <ul class="last-login">
             <li>Last Login:</li>
-            <li>4/22/2025</li>
+            <li id="last-login-date">12/21/2026</li>
           </ul>
 
           <p class="pics-videos">View My: <a href="#"><b>Pics</b></a> | <a href="https://www.youtube.com/watch?v=dkTncoPqo5Y"><b>Videos</b></a></p>
@@ -304,6 +302,13 @@
   </div>
 
   <script>
+
+// Keep last login on the current day
+const lastLoginEl = document.getElementById("last-login-date");
+if (lastLoginEl) {
+  const now = new Date();
+  lastLoginEl.textContent = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
+}
 
 // Script for getting recent substack posts
     const feedUrl = "https://mnky9800n.substack.com/feed"; // Your feed URL
